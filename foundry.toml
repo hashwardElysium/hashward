@@ -1,0 +1,28 @@
+[profile.default]
+src = "contracts"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc = "0.8.26"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 44444444
+via_ir = true
+fs_permissions = [{ access = "read", path = "./test/vectors" }, { access = "read-write", path = "./deployments" }]
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+  "v4-core/=lib/v4-core/src/",
+  "solmate/=lib/v4-core/lib/solmate/",
+]
+
+[fuzz]
+runs = 256
+
+[fmt]
+line_length = 110
+
+# Réseaux : rien en dur, tout vient de .env (voir .env.example)
+[rpc_endpoints]
+elysium = "${ELYSIUM_RPC}"

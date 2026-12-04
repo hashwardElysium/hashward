@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 610">
+  <mask id="m"><rect width="610" height="610" fill="#fff"/><g fill="#000"><rect x="156" y="38" width="71" height="193"/><rect x="156" y="269" width="71" height="341"/><rect x="383" y="38" width="71" height="572"/><rect x="0" y="158" width="572" height="73"/><rect x="0" y="385" width="345" height="71"/><rect x="454" y="385" width="118" height="71"/></g></mask>
+  <rect width="610" height="610" fill="#51E89B" mask="url(#m)"/>
+</svg>

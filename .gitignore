@@ -1,0 +1,33 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.keystore
+
+# foundry
+out/
+cache/
+broadcast/
+
+# node / web
+node_modules/
+.next/
+.next-prod/
+web/data/
+*.tsbuildinfo
+
+# déploiements locaux
+deployments/31337.json
+
+# ancien déploiement de test : ne pas publier
+deployments/*.test-old.json
+
+# notes internes, scripts de mise en ligne, dépendances Foundry (voir README)
+NOTES.fr.md
+test/audit/
+web/deploy.sh
+web/golive.sh
+web/.next-dev/
+/lib/

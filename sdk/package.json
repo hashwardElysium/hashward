@@ -1,0 +1,21 @@
+{
+  "name": "pqlaunch-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "vectors": "tsx scripts/gen-vectors.ts",
+    "abis": "tsx scripts/gen-abis.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
