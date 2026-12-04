@@ -156,10 +156,7 @@ async function applyChunk(s: State, from: bigint, to: bigint) {
   if (!s.poolManager) {
     s.poolManager = (await client.readContract({ address: C.launchpad, abi: pmAbi, functionName: "poolManager" })) as string;
   }
-  const [mainLogs, swapLogs] = await Promise.all([
-    client.getLogs({ address: [C.launchpad, C.registry, C.vaultFactory, C.revenue], fromBlock: from, toBlock: to }),
-    client.getLogs({ address: s.poolManager as Address, event: swapEvent, args: { sender: C.launchpad }, fromBlock: from, toBlock: to }),
-  ]);
+  const mainLogs = await client.getLogs({ address: [C.launchpad, C.registry, C.vaultFactory, C.revenue], fromBlock: from, toBlock: to });
   // RewardsAdded is emitted by the tokens themselves: ask for the rewards tokens already known,
   // plus those created in this very chunk.
   const createdHere: Address[] = [];
@@ -170,13 +167,38 @@ async function applyChunk(s: State, from: bigint, to: bigint) {
       if (d.eventName === "TokenCreated" && d.args.flags & FLAG_REWARDS) createdHere.push(d.args.token);
     } catch {}
   }
+  // Every swap of our pools, whoever routed it: most trades come from terminals and routers that
+  // call the PoolManager directly, so the launchpad's own Trade events are only part of the market.
+  const poolOf = new Map<string, string>(Object.values(s.tokens).map((t) => [lc(t.poolId), lc(t.address)]));
+  for (const l of mainLogs) {
+    if (lc(l.address) !== lc(C.launchpad)) continue;
+    try {
+      const d = decodeEventLog({ abi: launchpadAbi, data: l.data, topics: l.topics });
+      if (d.eventName === "TokenCreated") poolOf.set(lc(d.args.poolId), lc(d.args.token));
+    } catch {}
+  }
+  const poolIds = [...poolOf.keys()] as Hex[];
+  const swapLogs = [];
+  for (let i = 0; i < poolIds.length; i += 300) {
+    swapLogs.push(...(await client.getLogs({ address: s.poolManager as Address, event: swapEvent, args: { id: poolIds.slice(i, i + 300) }, fromBlock: from, toBlock: to })));
+  }
+  const padSwaps = swapLogs.filter((x) => lc(x.args.sender!) === lc(C.launchpad));
+  const extSwaps = swapLogs.filter((x) => lc(x.args.sender!) !== lc(C.launchpad));
+  // who sent the transaction: the swap's `sender` is only the router
+  const fromOf = new Map<string, string>();
+  const extTxs = [...new Set(extSwaps.map((x) => x.transactionHash!))];
+  for (let i = 0; i < extTxs.length; i += 25) {
+    const got = await Promise.all(extTxs.slice(i, i + 25).map((hash) => client.getTransaction({ hash }).catch(() => null)));
+    got.forEach((t, k) => t && fromOf.set(extTxs[i + k], t.from));
+  }
+
   const rewardTokens = [...Object.values(s.tokens).filter((t) => t.flags & FLAG_REWARDS).map((t) => t.address as Address), ...createdHere];
   const rewardLogs: Log[] = [];
   for (let i = 0; i < rewardTokens.length; i += 400) {
     rewardLogs.push(...(await client.getLogs({ address: rewardTokens.slice(i, i + 400), event: rewardsAddedEvent, fromBlock: from, toBlock: to })));
   }
 
-  const all = [...mainLogs, ...rewardLogs].sort((a, b) =>
+  const all = [...mainLogs, ...rewardLogs, ...extSwaps].sort((a, b) =>
     a.blockNumber === b.blockNumber ? Number(a.logIndex) - Number(b.logIndex) : Number(a.blockNumber! - b.blockNumber!),
   );
   const blocks = [...new Set(all.map((l) => l.blockNumber!))];
@@ -185,8 +207,8 @@ async function applyChunk(s: State, from: bigint, to: bigint) {
     const got = await Promise.all(blocks.slice(i, i + 50).map((n) => client.getBlock({ blockNumber: n })));
     got.forEach((b) => tsOf.set(b.number, Number(b.timestamp)));
   }
-  const swapsByTx = new Map<string, typeof swapLogs>();
-  for (const sl of swapLogs) {
+  const swapsByTx = new Map<string, typeof padSwaps>();
+  for (const sl of padSwaps) {
     const k = sl.transactionHash!;
     if (!swapsByTx.has(k)) swapsByTx.set(k, []);
     swapsByTx.get(k)!.push(sl);
@@ -199,7 +221,29 @@ async function applyChunk(s: State, from: bigint, to: bigint) {
     const tx = l.transactionHash!;
     const a = lc(l.address);
     try {
-      if (a === lc(C.launchpad)) {
+      if (a === lc(s.poolManager)) {
+        // a swap of one of our pools that did not go through the launchpad
+        const d = decodeEventLog({ abi: [swapEvent], data: l.data, topics: l.topics });
+        const t = poolOf.get(lc(d.args.id));
+        const tok = t ? s.tokens[t] : undefined;
+        if (!t || !tok) continue;
+        const abs = (v: bigint) => (v < 0n ? -v : v);
+        const tokenDelta = tok.tokenIs0 ? d.args.amount0 : d.args.amount1;
+        const quoteAmount = abs(tok.tokenIs0 ? d.args.amount1 : d.args.amount0);
+        const tokenAmount = abs(tokenDelta);
+        if (tokenAmount === 0n) continue;
+        const r = Number(d.args.sqrtPriceX96) / Q96;
+        const p = tok.tokenIs0 ? r * r : 1 / (r * r);
+        tok.p = p;
+        tok.trades += 1;
+        tok.vol = add(tok.vol, quoteAmount);
+        // the swapper's delta: a positive token amount means tokens were received (a buy)
+        s.trades[t].push({ ts, tx, trader: fromOf.get(tx) ?? d.args.sender, buy: tokenDelta > 0n, q: quoteAmount.toString(), a: tokenAmount.toString(), p });
+        if (s.trades[t].length > 3000) s.trades[t].splice(0, s.trades[t].length - 3000);
+        const dd = day(ts);
+        dd.trades += 1;
+        if (lc(tok.quote) === ZERO) dd.volume = add(dd.volume, quoteAmount);
+      } else if (a === lc(C.launchpad)) {
         const d = decodeEventLog({ abi: launchpadAbi, data: l.data, topics: l.topics });
         if (d.eventName === "QuoteSet") {
           const q = lc(d.args.quote);

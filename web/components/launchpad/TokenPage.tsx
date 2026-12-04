@@ -435,7 +435,7 @@ export default function TokenPage({ address }: { address: string }) {
             <div className="card">
               <div className="chart-head"><div><span className="label">Market cap · from trades</span><b className="num">{money(mcap, t, usd)}</b></div><span className="tag">{data.chart.length - 1} trade point{data.chart.length === 2 ? "" : "s"}</span></div>
               <Chart detail={data} mcapNow={mcap} />
-              <div className="chart-foot">Drawn from the trades made through the launchpad contract. The line holds between trades.</div>
+              <div className="chart-foot">Drawn from every swap of the pool, whichever router sent it. The line holds between trades.</div>
             </div>
             <div className="ledger" style={{ paddingTop: 0 }}>
               <div className="ledger-head"><h2 style={{ fontSize: 18 }}>Trades</h2><span className="label">{t.trades} total</span></div>

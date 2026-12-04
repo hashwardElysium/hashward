@@ -132,7 +132,7 @@ export function LatestTokens() {
             <div className="bottom" style={{ borderTopStyle: "dashed" }}><span /><span className="go">Launch a token →</span></div>
           </Link>
         </div>
-        {toks.length ? <p className="note">Market cap = pool price × 1,000,000,000{data?.nativeUsd ? ` × ${cfg.nativeSymbol}/USD` : ""}. 24 h change is measured from the trades made through the launchpad.</p> : null}
+        {toks.length ? <p className="note">Market cap = pool price × 1,000,000,000{data?.nativeUsd ? ` × ${cfg.nativeSymbol}/USD` : ""}. 24 h change is measured from the swaps of the pool.</p> : null}
       </div>
     </section>
   );

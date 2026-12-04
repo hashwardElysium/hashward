@@ -32,7 +32,7 @@ export default function Analytics() {
         {data?.error ? <div className="alert warn">The indexer could not reach the chain on its last pass; figures may be a little behind.</div> : null}
         <div className="kpis">
           <div className="kpi inv"><span className="label">Fees collected</span><b className="num">{v(fmtValue(s?.fees ?? 0, usd))}</b><span>{v(`${fmtNum(s?.fees ?? 0, 4)} ${cfg.nativeSymbol}`)} from the pools</span></div>
-          <div className="kpi"><span className="label">Total volume</span><b className="num">{v(fmtValue(s?.volume ?? 0, usd))}</b><span>{v(`${fmtNum(s?.volume ?? 0)} ${cfg.nativeSymbol}`)} through the launchpad</span></div>
+          <div className="kpi"><span className="label">Total volume</span><b className="num">{v(fmtValue(s?.volume ?? 0, usd))}</b><span>{v(`${fmtNum(s?.volume ?? 0)} ${cfg.nativeSymbol}`)} across every router</span></div>
           <div className="kpi"><span className="label">Trades</span><b className="num">{v((s?.trades ?? 0).toLocaleString("en-US"))}</b><span>buys and sells since deployment</span></div>
           <div className="kpi"><span className="label">Tokens launched</span><b className="num">{v(String(s?.tokens ?? 0))}</b><span>{v(`${s?.sealed ?? 0} sealed announcement${s?.sealed === 1 ? "" : "s"}`)}</span></div>
           <div className="kpi"><span className="label">Graduated</span><b className="num">{v(String(s?.graduated ?? 0))}</b><span>price above the end of the curve</span></div>
@@ -56,7 +56,7 @@ export default function Analytics() {
           </div>
         </section>
         <section className="ledger" aria-labelledby="allH">
-          <div className="ledger-head"><div><h2 id="allH">Every token launched</h2><p>Volume and fees count trades made through the launchpad contract. Fees are those already collected from the pool.</p></div></div>
+          <div className="ledger-head"><div><h2 id="allH">Every token launched</h2><p>Volume counts every swap of the pools, whichever router sent it. Fees are those already collected from the pool.</p></div></div>
           <div className="table-scroll">
             <table style={{ minWidth: 860 }}>
               <thead><tr><th>Token</th><th>Status</th><th className="r">Market cap</th><th className="r">Volume</th><th className="r">Trades</th><th className="r">Fees</th><th className="r">Paid to vaults</th><th className="r">Burned</th></tr></thead>
