@@ -25,6 +25,7 @@ export const cfg = {
   multicall3: addr(process.env.NEXT_PUBLIC_MULTICALL3) ?? (chainId === 99901 ? ("0xcA11bde05977b3631167028862bE2a173976CA11" as Address) : undefined),
   deployBlock: BigInt(env(process.env.NEXT_PUBLIC_DEPLOY_BLOCK, "0") || "0"),
   xUrl: env(process.env.NEXT_PUBLIC_X_URL),
+  githubUrl: env(process.env.NEXT_PUBLIC_GITHUB_URL),
   docsUrl: env(process.env.NEXT_PUBLIC_DOCS_URL),
   siteUrl,
 };

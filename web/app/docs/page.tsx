@@ -125,7 +125,7 @@ export default function Page() {
 
         <section className="ledger doc" id="contracts">
           <h2>Contracts</h2>
-          <p>Deployed on {cfg.chainName} (chain ID {cfg.chainId}). The source of each contract is verified on the explorer: the code you read there is the code that runs. None of them is upgradeable and none has a pause.</p>
+          <p>Deployed on {cfg.chainName} (chain ID {cfg.chainId}). The source of each contract is verified on the explorer: the code you read there is the code that runs. None of them is upgradeable and none has a pause.{cfg.githubUrl ? <> The contracts, their tests, the signing library and this site are on <a href={cfg.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.</> : null}</p>
           <div className="doc-contracts">
             {CONTRACTS.map((c) => (
               <div key={c.name}>

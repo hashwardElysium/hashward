@@ -177,6 +177,7 @@ export function Footer() {
           <span className="sep" />
           <Link className="soc" href="/docs">Docs</Link>
           <Link className="soc" href="/docs#contracts">Contracts</Link>
+          {cfg.githubUrl ? <a className="soc" href={cfg.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a> : null}
           {cfg.xUrl ? <a className="soc" href={cfg.xUrl} target="_blank" rel="noopener noreferrer">X</a> : null}
         </nav>
         <p>
