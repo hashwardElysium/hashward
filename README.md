@@ -4,7 +4,7 @@ A token launchpad for Elysium (EVM L2, chain ID 99901, gas in HYPE) where every 
 with a one-time hash-based key. The signature is verified by the launchpad contract inside the
 launch transaction, and the key is marked as spent in the same transaction.
 
-Site: https://hashward.xyz · Docs: https://hashward.xyz/docs · X: https://x.com/hashward_
+Site: https://hashward.app · Docs: https://hashward.app/docs · X: https://x.com/hashward_
 
 This code has not been audited by a third party.
 
